@@ -15,6 +15,7 @@ export class UserRepository implements IUserRepository {
       id: user.id,
       name: user.name,
       email: user.email,
+      passwordHash: user.passwordHash,
     }));
     return this.toDomain(saved);
   }
@@ -30,6 +31,11 @@ export class UserRepository implements IUserRepository {
   }
 
   private toDomain(row: TypeormUserEntity): User {
-    return new User({ id: row.id, name: row.name, email: row.email });
+    return new User({
+      id: row.id,
+      name: row.name,
+      email: row.email,
+      passwordHash: row.passwordHash ?? "",
+    });
   }
 }

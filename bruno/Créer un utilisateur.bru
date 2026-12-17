@@ -13,10 +13,12 @@ post {
 body:json {
   {
     "name": "Alice",
-    "email": "alice@exemple.com"
+    "email": "{{$randomEmail}}",
+    "password": "MotDePasse123"
   }
 }
 
 assert {
   res.status: eq 201
+  res.body.passwordHash: isUndefined
 }

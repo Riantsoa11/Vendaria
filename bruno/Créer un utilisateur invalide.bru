@@ -1,0 +1,23 @@
+meta {
+  name: Créer un utilisateur invalide
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:3000/users
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Bob",
+    "email": "bob@exemple.com",
+    "password": "court"
+  }
+}
+
+assert {
+  res.status: eq 400
+}

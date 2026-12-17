@@ -10,4 +10,8 @@ export const createAdSchema = z.object({
 export const createUserSchema = z.object({
   name: z.string().trim().min(1, "Le nom est obligatoire"),
   email: z.string().trim().toLowerCase().pipe(z.email("L'email est invalide")),
+  password: z
+    .string()
+    .min(8, "Le mot de passe doit contenir au moins 8 caractères")
+    .max(128, "128 caractères maximum"),
 });

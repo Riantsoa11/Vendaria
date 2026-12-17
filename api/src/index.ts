@@ -7,6 +7,7 @@ import { AdController } from "./infrastructure/express/AdController";
 import { UserController } from "./infrastructure/express/UserController";
 import { createRouter } from "./infrastructure/express/routes";
 import { errorHandler } from "./infrastructure/express/errorHandler";
+import { Argon2PasswordHasher } from "./infrastructure/security/Argon2PasswordHasher";
 import { ZodValidator } from "./infrastructure/validation/ZodValidator";
 import { createAdSchema, createUserSchema } from "./infrastructure/validation/schemas";
 import {
@@ -31,7 +32,11 @@ async function main() {
     new ListAdsUseCase(adRepository),
   );
   const userController = new UserController(
-    new CreateUserUseCase(userRepository, new ZodValidator(createUserSchema)),
+    new CreateUserUseCase(
+      userRepository,
+      new ZodValidator(createUserSchema),
+      new Argon2PasswordHasher(),
+    ),
     new ListUsersUseCase(userRepository),
   );
 

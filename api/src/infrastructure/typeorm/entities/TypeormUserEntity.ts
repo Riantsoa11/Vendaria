@@ -11,4 +11,8 @@ export class TypeormUserEntity {
 
   @Column({ unique: true })
   email!: string;
+
+  // nullable : les comptes créés avant l'ajout des mots de passe n'en ont pas
+  @Column({ type: "varchar", nullable: true })
+  passwordHash!: string | null;
 }
