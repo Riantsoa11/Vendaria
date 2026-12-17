@@ -1,0 +1,23 @@
+meta {
+  name: Se connecter
+  type: http
+  seq: 6
+}
+
+post {
+  url: http://localhost:3000/sessions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{userEmail}}",
+    "password": "MotDePasse123"
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.email: eq {{userEmail}}
+}

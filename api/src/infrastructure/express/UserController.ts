@@ -1,11 +1,6 @@
 import type { Request, Response } from "express";
-import type { User } from "../../entities";
 import type { CreateUserUseCase, ListUsersUseCase } from "../../use-cases";
-
-// Ce qui est renvoyé au client : jamais le hash du mot de passe.
-function toResponse(user: User) {
-  return { id: user.id, name: user.name, email: user.email };
-}
+import { toUserResponse } from "./userResponse";
 
 export class UserController {
   constructor(
@@ -15,11 +10,16 @@ export class UserController {
 
   create = async (req: Request, res: Response) => {
     const user = await this.createUserUseCase.execute(req.body);
-    res.status(201).json(toResponse(user));
+    res.status(201).json(toUserResponse(user));
   };
 
   list = async (_req: Request, res: Response) => {
     const users = await this.listUsersUseCase.execute();
-    res.json(users.map(toResponse));
+    res.json(users.map(toUserResponse));
+  };
+
+  // Route protégée : l'utilisateur a été placé dans res.locals par requireAuth
+  me = async (_req: Request, res: Response) => {
+    res.json(toUserResponse(res.locals.user));
   };
 }

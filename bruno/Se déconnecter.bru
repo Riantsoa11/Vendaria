@@ -1,0 +1,15 @@
+meta {
+  name: Se déconnecter
+  type: http
+  seq: 8
+}
+
+delete {
+  url: http://localhost:3000/sessions/current
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}

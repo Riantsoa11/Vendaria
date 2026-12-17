@@ -1,0 +1,15 @@
+meta {
+  name: Mon profil (déconnecté)
+  type: http
+  seq: 9
+}
+
+get {
+  url: http://localhost:3000/users/me
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 401
+}

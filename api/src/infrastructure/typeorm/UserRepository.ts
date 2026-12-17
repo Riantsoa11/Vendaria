@@ -25,6 +25,11 @@ export class UserRepository implements IUserRepository {
     return rows.map((row) => this.toDomain(row));
   }
 
+  async findById(id: number): Promise<User | null> {
+    const row = await this.repo.findOne({ where: { id } });
+    return row ? this.toDomain(row) : null;
+  }
+
   async findByEmail(email: string): Promise<User | null> {
     const row = await this.repo.findOne({ where: { email } });
     return row ? this.toDomain(row) : null;
