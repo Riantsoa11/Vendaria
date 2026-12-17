@@ -1,8 +1,8 @@
 import "reflect-metadata";
 import { DataSource } from "typeorm";
 import { User } from "./entities/User";
+import { Ad } from "./entities/Ad";
 
-// Mêmes identifiants que le conteneur Docker "vendaria-db"
 export const AppDataSource = new DataSource({
   type: "postgres",
   host: "localhost",
@@ -10,7 +10,7 @@ export const AppDataSource = new DataSource({
   username: "vendaria",
   password: "vendaria",
   database: "vendaria",
-  entities: [User],
-  synchronize: true, // crée/met à jour les tables automatiquement (dev uniquement)
-  logging: false,
+  entities: [User, Ad],
+  synchronize: true, 
+  logging: true,
 });

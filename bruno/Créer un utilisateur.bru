@@ -1,0 +1,22 @@
+meta {
+  name: Créer un utilisateur
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:3000/users
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Alice",
+    "email": "alice@exemple.com"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
