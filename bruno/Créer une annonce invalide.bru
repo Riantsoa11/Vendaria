@@ -1,0 +1,21 @@
+meta {
+  name: Créer une annonce invalide
+  type: http
+  seq: 5
+}
+
+post {
+  url: http://localhost:3000/ads
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  title: 
+  description: Prix négatif
+  price: -5
+}
+
+assert {
+  res.status: eq 400
+}

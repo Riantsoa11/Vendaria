@@ -1,19 +1,22 @@
-import { z } from "zod";
-import { Ad } from "../entities/Ad";
-import { IAdRepository, CreateAdInput } from "../interfaces/IAdRepository";
+import { Ad } from "../entities";
+import type { IAdRepository, IUseCase, IValidator } from "../interfaces";
 
-const createAdSchema = z.object({
-  title: z.string().min(1).max(100),
-  description: z.string().min(1),
-  price: z.coerce.number().positive(),
-  photo: z.string().optional(),
-});
+export interface CreateAdInput {
+  title: string;
+  description: string;
+  price: number;
+  photo?: string;
+}
 
-export class CreateAdUseCase {
-  constructor(private adRepository: IAdRepository) {}
+export class CreateAdUseCase implements IUseCase<unknown, Ad> {
+  // Repository et validateur (couche externe) sont injectés
+  constructor(
+    private readonly adRepository: IAdRepository,
+    private readonly validator: IValidator<CreateAdInput>,
+  ) {}
 
   async execute(input: unknown): Promise<Ad> {
-    const validated: CreateAdInput = createAdSchema.parse(input);
-    return this.adRepository.create(validated);
+    const data = await this.validator.validate(input); // lève une ValidationError si invalide
+    return this.adRepository.save(new Ad(data));
   }
 }

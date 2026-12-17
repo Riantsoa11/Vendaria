@@ -1,0 +1,15 @@
+meta {
+  name: Lister les annonces
+  type: http
+  seq: 6
+}
+
+get {
+  url: http://localhost:3000/ads
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

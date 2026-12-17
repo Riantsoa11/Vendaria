@@ -1,16 +1,16 @@
 import "reflect-metadata";
 import { DataSource } from "typeorm";
-import { User } from "./entities/User";
-import { Ad } from "./entities/Ad";
+import { TypeormAdEntity } from "./infrastructure/typeorm/entities/TypeormAdEntity";
+import { TypeormUserEntity } from "./infrastructure/typeorm/entities/TypeormUserEntity";
 
 export const AppDataSource = new DataSource({
   type: "postgres",
-  host: "localhost",
-  port: 5432,
-  username: "vendaria",
-  password: "vendaria",
-  database: "vendaria",
-  entities: [User, Ad],
-  synchronize: true, 
-  logging: true,
+  host: process.env.DB_HOST ?? "localhost",
+  port: Number(process.env.DB_PORT ?? 5432),
+  username: process.env.DB_USERNAME ?? "vendaria",
+  password: process.env.DB_PASSWORD ?? "vendaria",
+  database: process.env.DB_NAME ?? "vendaria",
+  entities: [TypeormUserEntity, TypeormAdEntity],
+  synchronize: true,
+  logging: true, // affiche les requêtes SQL dans le terminal
 });

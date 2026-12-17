@@ -1,13 +1,7 @@
-import { Ad } from "../entities/Ad";
+import type { Ad } from "../entities";
 
-export type CreateAdInput = {
-  title: string;
-  description: string;
-  price: number;
-  photo?: string;
-};
-
+// Port : le domaine définit ce dont il a besoin, l'infrastructure l'implémente.
 export interface IAdRepository {
-  create(input: CreateAdInput): Promise<Ad>;
+  save(ad: Ad): Promise<Ad>;
   findAll(): Promise<Ad[]>;
 }

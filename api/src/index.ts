@@ -1,31 +1,52 @@
 import "reflect-metadata";
 import express from "express";
 import { AppDataSource } from "./datasource";
-import { createUser, getUsers } from "./controllers/UserController";
 import { AdRepository } from "./infrastructure/typeorm/AdRepository";
-import { CreateAdUseCase } from "./use-cases/CreateAdUseCase";
-import { ListAdsUseCase } from "./use-cases/ListAdsUseCase";
+import { UserRepository } from "./infrastructure/typeorm/UserRepository";
 import { AdController } from "./infrastructure/express/AdController";
-import { upload } from "./infrastructure/express/upload";
+import { UserController } from "./infrastructure/express/UserController";
+import { createRouter } from "./infrastructure/express/routes";
+import { errorHandler } from "./infrastructure/express/errorHandler";
+import { ZodValidator } from "./infrastructure/validation/ZodValidator";
+import { createAdSchema, createUserSchema } from "./infrastructure/validation/schemas";
+import {
+  CreateAdUseCase,
+  CreateUserUseCase,
+  ListAdsUseCase,
+  ListUsersUseCase,
+} from "./use-cases";
 
-const app = express();
-app.use(express.json());
-app.use("/uploads", express.static("uploads"));
-
-app.get("/", (_req, res) => res.json({ message: "Hello world" }));
-app.get("/users", getUsers);
-app.post("/users", createUser);
-
-AppDataSource.initialize().then(() => {
+// Point d'assemblage (composition root) : seul endroit où les couches sont reliées.
+async function main() {
+  await AppDataSource.initialize();
   console.log("BDD connectée");
 
+  // Infrastructure
   const adRepository = new AdRepository(AppDataSource);
-  const createAdUseCase = new CreateAdUseCase(adRepository);
-  const listAdsUseCase = new ListAdsUseCase(adRepository);
-  const adController = new AdController(createAdUseCase, listAdsUseCase);
+  const userRepository = new UserRepository(AppDataSource);
 
-  app.post("/ads", upload.single("photo"), adController.create);
-  app.get("/ads", adController.list);
+  // Use cases
+  const adController = new AdController(
+    new CreateAdUseCase(adRepository, new ZodValidator(createAdSchema)),
+    new ListAdsUseCase(adRepository),
+  );
+  const userController = new UserController(
+    new CreateUserUseCase(userRepository, new ZodValidator(createUserSchema)),
+    new ListUsersUseCase(userRepository),
+  );
 
-  app.listen(3000, () => console.log("Serveur sur http://localhost:3000"));
+  // HTTP
+  const app = express();
+  app.use(express.json());
+  app.use("/uploads", express.static("uploads"));
+  app.use(createRouter(adController, userController));
+  app.use(errorHandler);
+
+  const port = Number(process.env.PORT ?? 3000);
+  app.listen(port, () => console.log(`Serveur sur http://localhost:${port}`));
+}
+
+main().catch((err) => {
+  console.error("Échec du démarrage :", err);
+  process.exit(1);
 });

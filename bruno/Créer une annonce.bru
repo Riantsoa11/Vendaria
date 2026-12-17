@@ -1,0 +1,21 @@
+meta {
+  name: Créer une annonce
+  type: http
+  seq: 4
+}
+
+post {
+  url: http://localhost:3000/ads
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  title: Vélo de ville
+  description: Très bon état, peu servi
+  price: 120
+}
+
+assert {
+  res.status: eq 201
+}
